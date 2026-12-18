@@ -1,11 +1,57 @@
 @import "tailwindcss";
 
-/* Couleurs de la marque (modifiables plus tard en un seul endroit) */
+/* ==========================================================
+   THÈME : très clair, cartes en verre transparent
+   Tout se change ici, en un seul endroit.
+   Tailwind crée aussi des classes : bg-fond, text-texte, text-accent, etc.
+   ========================================================== */
 @theme {
+  /* Couleurs de la marque */
+  --color-fond: #f7fcfe;
+  --color-fond-page: #e9f3f7;
+  --color-texte: #12344a;
+  --color-texte-doux: #4f6f80;
+  --color-accent: #0b6e86;
+  --color-accent-fort: #0e7c99;
+  --color-bordure-icone: #2a8fae;
+  --color-favori: #e5546b;
+
+  /* Étiquettes */
+  --color-vedette-fond: #fff3d6;
+  --color-vedette-texte: #8a5a00;
+  --color-priorite-fond: #e3f0ff;
+  --color-priorite-texte: #1b5aa6;
+
+  /* Les anciennes couleurs de marque restent disponibles */
   --color-marine: #0b4f6c;
   --color-marine-clair: #1d7ea6;
   --color-sable: #f6f1e7;
+
+  /* Polices */
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Arrondis */
+  --radius-carte: 22px;
+  --radius-image: 16px;
+  --radius-barre: 26px;
+
+  /* Ombres */
+  --shadow-verre: 0 10px 28px rgba(70, 130, 160, 0.14);
+  --shadow-barre: 0 10px 28px rgba(70, 130, 160, 0.16);
 }
+
+/* Variables utiles hors Tailwind */
+:root {
+  --verre: rgba(255, 255, 255, 0.4);
+  --verre-fort: rgba(255, 255, 255, 0.6);
+  --verre-bordure: rgba(255, 255, 255, 0.95);
+  --zone-haut: env(safe-area-inset-top);
+  --zone-bas: env(safe-area-inset-bottom);
+}
+
+/* ==========================================================
+   BASE
+   ========================================================== */
 
 /* Hauteur pleine page, avec dvh pour la barre d'adresse mobile */
 html,
@@ -17,16 +63,296 @@ body,
 body {
   margin: 0;
   min-height: 100dvh;
-  background-color: var(--color-sable);
-  color: #1f2937;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--color-fond-page);
+  color: var(--color-texte);
+  font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
 }
 
-/* Police d'au moins 16 px dans les champs : evite le zoom automatique sur iPhone */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Police d'au moins 16 px dans les champs : évite le zoom automatique sur iPhone */
 input,
 select,
 textarea {
   font-size: 16px;
+  font-family: inherit;
+  color: var(--color-texte);
+}
+
+/* ==========================================================
+   COMPOSANTS (à utiliser avec className="...")
+   ========================================================== */
+@layer components {
+
+  /* Écran mobile : plein écran sur téléphone, centré sur ordinateur */
+  .ecran {
+    position: relative;
+    max-width: 430px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    overflow: hidden;
+    background: var(--color-fond);
+    padding: calc(20px + var(--zone-haut)) 16px calc(110px + var(--zone-bas));
+  }
+
+  /* Taches de couleur douces en arrière-plan (donnent de la profondeur au verre) */
+  .tache {
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+  }
+  .tache-aqua {
+    right: -90px; top: -70px; width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(110, 205, 235, 0.55), rgba(110, 205, 235, 0) 65%);
+  }
+  .tache-peche {
+    left: -100px; top: 400px; width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(255, 200, 175, 0.5), rgba(255, 200, 175, 0) 65%);
+  }
+  .tache-lavande {
+    right: -100px; top: 640px; width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(185, 170, 255, 0.38), rgba(185, 170, 255, 0) 65%);
+  }
+
+  /* Verre transparent : cartes, bannière, barres */
+  .verre {
+    background: var(--verre);
+    border: 1px solid var(--verre-bordure);
+    box-shadow: var(--shadow-verre);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  /* Icône entourée d'une bordure (logo, icône de bannière) */
+  .icone-bordure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    border: 2px solid var(--color-bordure-icone);
+    background: rgba(255, 255, 255, 0.6);
+  }
+  .icone-bordure-grande {
+    width: 64px; height: 64px;
+    border-radius: 20px;
+  }
+
+  /* Bouton rond (notifications…) */
+  .bouton-rond {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px; height: 44px;
+    border-radius: 9999px;
+    border: 1px solid var(--verre-bordure);
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--color-texte);
+  }
+
+  /* Champ de recherche */
+  .recherche {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 16px;
+    border-radius: 24px;
+    border: 1px solid var(--verre-bordure);
+    background: rgba(255, 255, 255, 0.5);
+  }
+  .recherche input {
+    flex: 1;
+    border: 0;
+    outline: 0;
+    background: transparent;
+  }
+
+  /* Filtres (pastilles) */
+  .filtre {
+    flex: none;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 18px;
+    border: 1px solid var(--verre-bordure);
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--color-texte);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .filtre-actif {
+    background: var(--color-accent-fort);
+    border-color: var(--color-accent-fort);
+    color: #fff;
+  }
+
+  /* Grille de produits : 2 colonnes */
+  .grille-produits {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  /* Carte produit : très transparente, image centrée en haut */
+  .carte-produit {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border-radius: var(--radius-carte);
+  }
+  .carte-image {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1 / 0.8;
+    overflow: hidden;
+    border-radius: var(--radius-image);
+    background: linear-gradient(160deg, var(--teinte, #ddf0f8), #f6fbfd);
+  }
+  .carte-image img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Étiquettes Vedette / Priorité posées sur l'image */
+  .etiquettes {
+    position: absolute;
+    top: 18px; left: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .etiquette {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 11px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .etiquette-vedette  { background: rgba(255, 243, 214, 0.92); color: var(--color-vedette-texte); }
+  .etiquette-priorite { background: rgba(227, 240, 255, 0.92); color: var(--color-priorite-texte); }
+
+  /* Nom + cœur à droite, prix en dessous */
+  .carte-ligne-nom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .carte-nom { font-size: 15px; font-weight: 700; }
+
+  .coeur {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px; height: 44px;
+    margin: -12px -12px -12px 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .coeur > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px; height: 32px;
+    border-radius: 9999px;
+    border: 1px solid #fff;
+    background: rgba(255, 255, 255, 0.75);
+  }
+  .coeur svg { fill: none; stroke: var(--color-texte-doux); }
+  .coeur-actif svg { fill: var(--color-favori); stroke: var(--color-favori); }
+
+  .carte-prix {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .carte-prix strong { font-size: 16px; font-weight: 800; color: var(--color-accent); }
+  .prix-ancien { font-size: 12px; color: #567282; text-decoration: line-through; }
+  .prix-unite  { font-size: 11px; color: var(--color-texte-doux); }
+
+  /* Barre du bas (Accueil, Catalogue, Panier, Messages, Compte) */
+  .barre-basse {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(12px + var(--zone-bas));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: calc(100% - 32px);
+    max-width: 398px;
+    height: 64px;
+    padding: 0 6px;
+    border-radius: var(--radius-barre);
+    border: 1px solid var(--verre-bordure);
+    background: var(--verre-fort);
+    box-shadow: var(--shadow-barre);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+  .onglet {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 56px;
+    height: 52px;
+    border-radius: 18px;
+    color: var(--color-texte-doux);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .onglet-actif {
+    background: rgba(14, 124, 153, 0.1);
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  /* Bouton principal (Commander, Ajouter au panier…) */
+  .bouton-principal {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 24px;
+    background: var(--color-accent-fort);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+  }
+}
+
+/* Réduire les animations si le téléphone le demande */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
