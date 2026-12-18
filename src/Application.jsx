@@ -8,6 +8,7 @@ import Accueil from './pages/client/Accueil.jsx'
 import Connexion from './pages/client/Connexion.jsx'
 import Inscription from './pages/client/Inscription.jsx'
 import Profil from './pages/client/Profil.jsx'
+import Catalogue from './pages/client/Catalogue.jsx'
 
 function Application() {
   return (
@@ -21,7 +22,8 @@ function Application() {
           {/* Espace client */}
           <Route element={<MiseEnPageClient />}>
             <Route index element={<Accueil />} />
-            <Route path="catalogue" element={<PageEnConstruction titre="Catalogue" jour={5} />} />
+            <Route path="catalogue" element={<Catalogue />} />
+            <Route path="produit/:id" element={<PageEnConstruction titre="Fiche produit" jour={6} />} />  
             <Route path="panier" element={<PageEnConstruction titre="Panier" jour={7} />} />
             <Route path="compte" element={<Profil />} />
             <Route element={<RouteProtegee />}>

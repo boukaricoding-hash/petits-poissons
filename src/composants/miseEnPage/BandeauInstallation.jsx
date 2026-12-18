@@ -54,7 +54,7 @@ function BandeauInstallation() {
   if (!estApple && !evenementInstallation) return null
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-marine/20 bg-white px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgba(0,0,0,0.1)]">
+    <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-marine/20 bg-white px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.1)]">
       <div className="mx-auto flex max-w-md items-center gap-3">
         <img
           src="/icones/icone-192.png"
