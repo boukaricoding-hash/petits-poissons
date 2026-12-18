@@ -6,6 +6,16 @@ import { TABLES_SIMPLES } from '../../configuration/tablesSimples.js'
 export default function Gestion() {
   const liens = [
     {
+      vers: '/vendeur/gestion/statistiques',
+      titre: 'Statistiques et bénéfice réel',
+      description: 'Ventes, dépenses et bénéfice par jour, produits les plus vendus, clients fidèles.',
+    },
+    {
+      vers: '/vendeur/gestion/photos',
+      titre: 'Photos de la boutique',
+      description: 'Toi, ton étal et le marché : affichés sur la page À propos.',
+    },
+    {
       vers: '/vendeur/gestion/boutique',
       titre: 'Ma boutique',
       description: 'Page « À propos », engagements, horaires et conditions affichés aux clients.',

@@ -67,6 +67,18 @@ export default function Profil() {
         >
           Mes commandes
         </Link>
+        <Link
+          to="/adresses"
+          className="flex min-h-12 items-center justify-center rounded-xl border border-[#0b4f6c] bg-white font-semibold text-[#0b4f6c]"
+        >
+          Mes adresses
+        </Link>
+        <Link
+          to="/favoris"
+          className="flex min-h-12 items-center justify-center rounded-xl border border-[#0b4f6c] bg-white font-semibold text-[#0b4f6c]"
+        >
+          Mes favoris
+        </Link>
         {estVendeur && (
           <Link
             to="/vendeur"

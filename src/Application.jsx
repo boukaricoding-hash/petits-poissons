@@ -32,6 +32,10 @@ import Faq from './pages/client/Faq.jsx'
 import PageLegale from './pages/client/PageLegale.jsx'
 import PageSimple from './pages/vendeur/PageSimple.jsx'
 import ParametresBoutique from './pages/vendeur/ParametresBoutique.jsx'
+import Statistiques from './pages/vendeur/Statistiques.jsx'
+import PhotosBoutique from './pages/vendeur/PhotosBoutique.jsx'
+import Adresses from './pages/client/Adresses.jsx'
+import Favoris from './pages/client/Favoris.jsx'
 
 function Application() {
   return (
@@ -59,6 +63,8 @@ function Application() {
                 <Route path="mes-commandes" element={<MesCommandes />} />
                 <Route path="mes-commandes/:id" element={<SuiviCommande />} />
                 <Route path="messages" element={<Discussion />} />
+                <Route path="adresses" element={<Adresses />} />
+                <Route path="favoris" element={<Favoris />} />
                 <Route path="notifications" element={<Notifications />} />
               </Route>
             </Route>
@@ -78,6 +84,8 @@ function Application() {
                 <Route path="gestion" element={<Gestion />} />
                 <Route path="gestion/stock" element={<Stock />} />
                 <Route path="gestion/boutique" element={<ParametresBoutique />} />
+                <Route path="gestion/statistiques" element={<Statistiques />} />
+                <Route path="gestion/photos" element={<PhotosBoutique />} />
                 <Route path="gestion/liste/:nom" element={<PageSimple />} />
                 <Route path="gestion/:nom" element={<PageReferentiel />} />
               </Route>
