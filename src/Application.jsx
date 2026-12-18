@@ -11,6 +11,9 @@ import Profil from './pages/client/Profil.jsx'
 import FicheProduit from './pages/client/FicheProduit.jsx'
 import FournisseurPanier from './contextes/FournisseurPanier.jsx'
 import Catalogue from './pages/client/Catalogue.jsx'
+import Panier from './pages/client/Panier.jsx'
+import ValidationCommande from './pages/client/ValidationCommande.jsx'
+import ConfirmationCommande from './pages/client/ConfirmationCommande.jsx'
 
 function Application() {
   return (
@@ -27,9 +30,11 @@ function Application() {
             <Route index element={<Accueil />} />
             <Route path="catalogue" element={<Catalogue />} />
             <Route path="produit/:id" element={<FicheProduit />} />  
-            <Route path="panier" element={<PageEnConstruction titre="Panier" jour={7} />} />
+            <Route path="panier" element={<Panier />} />
             <Route path="compte" element={<Profil />} />
             <Route element={<RouteProtegee />}>
+              <Route path="commande" element={<ValidationCommande />} />
+              <Route path="commande/confirmation/:id" element={<ConfirmationCommande />} />
               <Route path="messages" element={<PageEnConstruction titre="Messages" jour={10} />} />
             </Route>
           </Route>

@@ -6,6 +6,7 @@ import {
   IconePanier,
   IconeUtilisateur,
 } from '../commun/Icones.jsx'
+import { usePanier } from '../../crochets/usePanier.js'
 
 const ONGLETS = [
   { vers: '/', libelle: 'Accueil', Icone: IconeMaison, fin: true },
@@ -16,6 +17,7 @@ const ONGLETS = [
 ]
 
 export default function BarreBasse() {
+  const { nombreArticles } = usePanier()
   return (
     <nav
       aria-label="Navigation principale"
@@ -29,13 +31,18 @@ export default function BarreBasse() {
               to={vers}
               end={fin}
               className={({ isActive }) =>
-                `flex h-full flex-col items-center justify-center gap-0.5 text-xs font-medium ${
+                `relative flex h-full flex-col items-center justify-center gap-0.5 text-xs font-medium ${
                   isActive ? 'text-[#0b4f6c]' : 'text-slate-500'
                 }`
               }
             >
               <Icone />
               {libelle}
+              {vers === '/panier' && nombreArticles > 0 && (
+                <span className="absolute right-1/4 top-1.5 flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-bold text-white">
+                  {nombreArticles}
+                </span>
+              )}
             </NavLink>
           </li>
         ))}

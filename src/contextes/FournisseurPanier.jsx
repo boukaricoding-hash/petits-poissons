@@ -44,6 +44,13 @@ export default function FournisseurPanier({ children }) {
     setLignes((actuelles) => actuelles.filter((l) => l.varianteId !== varianteId))
   }
 
+  function definirQuantite(varianteId, quantite) {
+    if (!Number.isInteger(quantite) || quantite < 1) return
+    setLignes((actuelles) =>
+      actuelles.map((l) => (l.varianteId === varianteId ? { ...l, quantite } : l))
+    )
+  }
+
   function vider() {
     setLignes([])
   }
@@ -51,7 +58,7 @@ export default function FournisseurPanier({ children }) {
   const nombreArticles = lignes.reduce((total, l) => total + l.quantite, 0)
 
   return (
-    <ContextePanier.Provider value={{ lignes, nombreArticles, ajouter, retirer, vider }}>
+    <ContextePanier.Provider value={{ lignes, nombreArticles, ajouter, retirer, definirQuantite, vider }}>
       {children}
     </ContextePanier.Provider>
   )
