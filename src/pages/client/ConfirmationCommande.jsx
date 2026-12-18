@@ -69,6 +69,9 @@ export default function ConfirmationCommande() {
           <BadgeStatut statut={commande.statut} />
         </div>
         <p className="mt-1 text-xs text-gray-500">Le statut se met à jour automatiquement.</p>
+        <Link to="/mes-commandes" className="mt-2 inline-block text-sm font-semibold text-marine-clair">
+          Voir toutes mes commandes
+        </Link>
       </div>
 
       <ul className="mt-6 space-y-1 rounded-xl bg-white p-4 text-sm text-gray-700">

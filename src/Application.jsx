@@ -14,6 +14,8 @@ import Catalogue from './pages/client/Catalogue.jsx'
 import Panier from './pages/client/Panier.jsx'
 import ValidationCommande from './pages/client/ValidationCommande.jsx'
 import ConfirmationCommande from './pages/client/ConfirmationCommande.jsx'
+import MesCommandes from './pages/client/MesCommandes.jsx'
+import SuiviCommande from './pages/client/SuiviCommande.jsx'
 import TableauDeBord from './pages/vendeur/TableauDeBord.jsx'
 import Commandes from './pages/vendeur/Commandes.jsx'
 import DetailCommande from './pages/vendeur/DetailCommande.jsx'
@@ -38,6 +40,8 @@ function Application() {
               <Route element={<RouteProtegee />}>
                 <Route path="commande" element={<ValidationCommande />} />
                 <Route path="commande/confirmation/:id" element={<ConfirmationCommande />} />
+                <Route path="mes-commandes" element={<MesCommandes />} />
+                <Route path="mes-commandes/:id" element={<SuiviCommande />} />
                 <Route path="messages" element={<PageEnConstruction titre="Messages" jour={10} />} />
               </Route>
             </Route>

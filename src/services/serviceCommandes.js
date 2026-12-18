@@ -136,3 +136,63 @@ export function suivreCommande(id, surChangement) {
     clientSupabase.removeChannel(canal)
   }
 }
+// Liste des commandes du client connecte, les plus recentes d'abord
+export async function chargerMesCommandes(idUtilisateur) {
+  const { data, error } = await clientSupabase
+    .from('commandes')
+    .select(`
+      id, numero, statut, etat_paiement, mode_paiement, total_final, cree_le,
+      lignes_commande ( id, nom_produit, quantite )
+    `)
+    .eq('client_id', idUtilisateur)
+    .order('cree_le', { ascending: false })
+    .limit(100)
+  if (error) {
+    console.error('Liste des commandes impossible :', error.message)
+    throw new Error('Impossible de charger vos commandes.')
+  }
+  return data
+}
+
+// Detail d'une commande avec ses etapes (historique) et le motif d'annulation
+export async function chargerSuiviCommande(id) {
+  const { data, error } = await clientSupabase
+    .from('commandes')
+    .select(`
+      id, numero, statut, etat_paiement, mode_paiement,
+      total_produits, frais_livraison, remise, total_final,
+      creneau_souhaite, adresse_quartier, adresse_repere, cree_le,
+      lignes_commande ( id, nom_produit, nom_variante, quantite, total_ligne ),
+      historique_statuts ( id, nouveau_statut, cree_le ),
+      annulations ( id, motif, cree_le )
+    `)
+    .eq('id', id)
+    .maybeSingle()
+  if (error) {
+    if (error.code === '22P02') return null
+    console.error('Suivi de la commande impossible :', error.message)
+    throw new Error('Impossible de charger la commande.')
+  }
+  if (!data) return null
+  const historique = [...(data.historique_statuts || [])].sort(
+    (a, b) => new Date(a.cree_le) - new Date(b.cree_le)
+  )
+  return { ...data, historique_statuts: historique }
+}
+
+// Temps reel : prevenir le client quand l'une de SES commandes change
+// Renvoie une fonction pour arreter l'ecoute.
+export function suivreMesCommandes(idUtilisateur, surChangement) {
+  const canal = clientSupabase
+    .channel('mes-commandes-' + Math.random().toString(36).slice(2))
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'commandes', filter: `client_id=eq.${idUtilisateur}` },
+      () => surChangement()
+    )
+    .subscribe()
+
+  return () => {
+    clientSupabase.removeChannel(canal)
+  }
+}
