@@ -119,3 +119,20 @@ export async function chargerCommande(id) {
   }
   return data
 }
+
+// Temps reel : prevenir le client quand SA commande change (statut, paiement...)
+// Renvoie une fonction pour arreter l'ecoute.
+export function suivreCommande(id, surChangement) {
+  const canal = clientSupabase
+    .channel('commande-' + id + '-' + Math.random().toString(36).slice(2))
+    .on(
+      'postgres_changes',
+      { event: 'UPDATE', schema: 'public', table: 'commandes', filter: `id=eq.${id}` },
+      () => surChangement()
+    )
+    .subscribe()
+
+  return () => {
+    clientSupabase.removeChannel(canal)
+  }
+}

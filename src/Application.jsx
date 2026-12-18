@@ -14,43 +14,47 @@ import Catalogue from './pages/client/Catalogue.jsx'
 import Panier from './pages/client/Panier.jsx'
 import ValidationCommande from './pages/client/ValidationCommande.jsx'
 import ConfirmationCommande from './pages/client/ConfirmationCommande.jsx'
+import TableauDeBord from './pages/vendeur/TableauDeBord.jsx'
+import Commandes from './pages/vendeur/Commandes.jsx'
+import DetailCommande from './pages/vendeur/DetailCommande.jsx'
 
 function Application() {
   return (
     <BrowserRouter>
       <FournisseurAuthentification>
-      <FournisseurPanier>
-        <Routes>
-          {/* Pages sans barre du bas */}
-          <Route path="/connexion" element={<Connexion />} />
-          <Route path="/inscription" element={<Inscription />} />
+        <FournisseurPanier>
+          <Routes>
+            {/* Pages sans barre du bas */}
+            <Route path="/connexion" element={<Connexion />} />
+            <Route path="/inscription" element={<Inscription />} />
 
-          {/* Espace client */}
-          <Route element={<MiseEnPageClient />}>
-            <Route index element={<Accueil />} />
-            <Route path="catalogue" element={<Catalogue />} />
-            <Route path="produit/:id" element={<FicheProduit />} />  
-            <Route path="panier" element={<Panier />} />
-            <Route path="compte" element={<Profil />} />
-            <Route element={<RouteProtegee />}>
-              <Route path="commande" element={<ValidationCommande />} />
-              <Route path="commande/confirmation/:id" element={<ConfirmationCommande />} />
-              <Route path="messages" element={<PageEnConstruction titre="Messages" jour={10} />} />
+            {/* Espace client */}
+            <Route element={<MiseEnPageClient />}>
+              <Route index element={<Accueil />} />
+              <Route path="catalogue" element={<Catalogue />} />
+              <Route path="produit/:id" element={<FicheProduit />} />
+              <Route path="panier" element={<Panier />} />
+              <Route path="compte" element={<Profil />} />
+              <Route element={<RouteProtegee />}>
+                <Route path="commande" element={<ValidationCommande />} />
+                <Route path="commande/confirmation/:id" element={<ConfirmationCommande />} />
+                <Route path="messages" element={<PageEnConstruction titre="Messages" jour={10} />} />
+              </Route>
             </Route>
-          </Route>
 
-          {/* Espace vendeur : réservé au rôle vendeur */}
-          <Route path="vendeur" element={<RouteProtegee role="vendeur" />}>
-            <Route element={<MiseEnPageVendeur />}>
-              <Route index element={<PageEnConstruction titre="Tableau de bord" jour={8} />} />
-              <Route path="commandes" element={<PageEnConstruction titre="Commandes" jour={8} />} />
-              <Route path="produits" element={<PageEnConstruction titre="Produits" jour={9} />} />
+            {/* Espace vendeur : réservé au rôle vendeur */}
+            <Route path="vendeur" element={<RouteProtegee role="vendeur" />}>
+              <Route element={<MiseEnPageVendeur />}>
+                <Route index element={<TableauDeBord />} />
+                <Route path="commandes" element={<Commandes />} />
+                <Route path="commandes/:id" element={<DetailCommande />} />
+                <Route path="produits" element={<PageEnConstruction titre="Produits" jour={9} />} />
+              </Route>
             </Route>
-          </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </FournisseurPanier>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </FournisseurPanier>
       </FournisseurAuthentification>
     </BrowserRouter>
   )

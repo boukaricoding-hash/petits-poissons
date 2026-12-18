@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import { useAuthentification } from '../../crochets/useAuthentification.js'
+import AlerteNouvelleCommande from './AlerteNouvelleCommande.jsx'
 import MenuVendeur from './MenuVendeur.jsx'
 
 export default function MiseEnPageVendeur() {
@@ -22,6 +23,10 @@ export default function MiseEnPageVendeur() {
           </button>
         </div>
       </header>
+
+      {/* Alerte visuelle a chaque nouvelle commande */}
+      <AlerteNouvelleCommande />
+
       <main style={{ paddingBottom: 'calc(4rem + env(safe-area-inset-bottom))' }}>
         <Outlet />
       </main>
