@@ -59,6 +59,12 @@ export default function Profil() {
       </div>
 
       <div className="mt-6 space-y-3">
+        <Link
+          to="/mes-commandes"
+          className="flex min-h-12 items-center justify-center rounded-xl border border-[#0b4f6c] bg-white font-semibold text-[#0b4f6c]"
+        >
+          Mes commandes
+        </Link>
         {estVendeur && (
           <Link
             to="/vendeur"

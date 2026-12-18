@@ -21,7 +21,7 @@ export default function Modale({ ouverte, onFermer, titre, children }) {
         role="dialog"
         aria-modal="true"
         aria-label={titre}
-        className="w-full max-w-md rounded-t-2xl bg-white p-6 sm:rounded-2xl"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-white p-6 sm:rounded-2xl"
         style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}
         onClick={(e) => e.stopPropagation()}
       >

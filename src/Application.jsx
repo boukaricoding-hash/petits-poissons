@@ -19,6 +19,11 @@ import SuiviCommande from './pages/client/SuiviCommande.jsx'
 import TableauDeBord from './pages/vendeur/TableauDeBord.jsx'
 import Commandes from './pages/vendeur/Commandes.jsx'
 import DetailCommande from './pages/vendeur/DetailCommande.jsx'
+import Produits from './pages/vendeur/Produits.jsx'
+import FormulaireProduit from './pages/vendeur/FormulaireProduit.jsx'
+import Gestion from './pages/vendeur/Gestion.jsx'
+import Stock from './pages/vendeur/Stock.jsx'
+import PageReferentiel from './pages/vendeur/PageReferentiel.jsx'
 
 function Application() {
   return (
@@ -52,7 +57,12 @@ function Application() {
                 <Route index element={<TableauDeBord />} />
                 <Route path="commandes" element={<Commandes />} />
                 <Route path="commandes/:id" element={<DetailCommande />} />
-                <Route path="produits" element={<PageEnConstruction titre="Produits" jour={9} />} />
+                <Route path="produits" element={<Produits />} />
+                <Route path="produits/nouveau" element={<FormulaireProduit />} />
+                <Route path="produits/:id" element={<FormulaireProduit />} />
+                <Route path="gestion" element={<Gestion />} />
+                <Route path="gestion/stock" element={<Stock />} />
+                <Route path="gestion/:nom" element={<PageReferentiel />} />
               </Route>
             </Route>
 
