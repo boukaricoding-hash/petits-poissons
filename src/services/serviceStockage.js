@@ -47,7 +47,7 @@ export async function televerserImage(
     principale = await compresserImage(fichier, { dimensionMax, tailleMaxMo })
   } catch (e) {
     console.error('Compression impossible :', e.message)
-    throw new Error('Cette photo ne peut pas être lue. Essayez une autre photo (JPEG ou PNG).')
+    throw new Error('Cette photo ne peut pas être lue. Essayez une autre photo (JPEG ou PNG).', { cause: e })
   }
 
   const nom = identifiantUnique()
