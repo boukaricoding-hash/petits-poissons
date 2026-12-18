@@ -1,14 +1,47 @@
-import BandeauInstallation from './composants/miseEnPage/BandeauInstallation.jsx'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import PageEnConstruction from './composants/commun/PageEnConstruction.jsx'
+import MiseEnPageClient from './composants/miseEnPage/MiseEnPageClient.jsx'
+import MiseEnPageVendeur from './composants/miseEnPage/MiseEnPageVendeur.jsx'
+import RouteProtegee from './composants/miseEnPage/RouteProtegee.jsx'
+import FournisseurAuthentification from './contextes/ContexteAuthentification.jsx'
 import Accueil from './pages/client/Accueil.jsx'
+import Connexion from './pages/client/Connexion.jsx'
+import Inscription from './pages/client/Inscription.jsx'
+import Profil from './pages/client/Profil.jsx'
 
 function Application() {
   return (
-    <>
-      <Accueil />
+    <BrowserRouter>
+      <FournisseurAuthentification>
+        <Routes>
+          {/* Pages sans barre du bas */}
+          <Route path="/connexion" element={<Connexion />} />
+          <Route path="/inscription" element={<Inscription />} />
 
-      {/* Bandeau fixe en bas : invite a installer l'application */}
-      <BandeauInstallation />
-    </>
+          {/* Espace client */}
+          <Route element={<MiseEnPageClient />}>
+            <Route index element={<Accueil />} />
+            <Route path="catalogue" element={<PageEnConstruction titre="Catalogue" jour={5} />} />
+            <Route path="panier" element={<PageEnConstruction titre="Panier" jour={7} />} />
+            <Route path="compte" element={<Profil />} />
+            <Route element={<RouteProtegee />}>
+              <Route path="messages" element={<PageEnConstruction titre="Messages" jour={10} />} />
+            </Route>
+          </Route>
+
+          {/* Espace vendeur : réservé au rôle vendeur */}
+          <Route path="vendeur" element={<RouteProtegee role="vendeur" />}>
+            <Route element={<MiseEnPageVendeur />}>
+              <Route index element={<PageEnConstruction titre="Tableau de bord" jour={8} />} />
+              <Route path="commandes" element={<PageEnConstruction titre="Commandes" jour={8} />} />
+              <Route path="produits" element={<PageEnConstruction titre="Produits" jour={9} />} />
+            </Route>
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </FournisseurAuthentification>
+    </BrowserRouter>
   )
 }
 
