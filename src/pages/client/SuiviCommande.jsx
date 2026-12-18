@@ -188,7 +188,7 @@ export default function SuiviCommande() {
       </section>
 
       <Link
-        to="/messages"
+        to={`/messages?commande=${commande.id}`}
         className="flex min-h-12 items-center justify-center rounded-xl bg-marine font-semibold text-white"
       >
         Discuter avec le vendeur

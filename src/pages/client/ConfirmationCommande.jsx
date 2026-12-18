@@ -108,7 +108,7 @@ export default function ConfirmationCommande() {
 
       <div className="mt-6 space-y-3">
         <Link
-          to="/messages"
+          to={`/messages?commande=${commande.id}`}
           className="flex min-h-12 items-center justify-center rounded-xl bg-marine font-semibold text-white"
         >
           Discuter avec le vendeur

@@ -1,5 +1,4 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import PageEnConstruction from './composants/commun/PageEnConstruction.jsx'
 import MiseEnPageClient from './composants/miseEnPage/MiseEnPageClient.jsx'
 import MiseEnPageVendeur from './composants/miseEnPage/MiseEnPageVendeur.jsx'
 import RouteProtegee from './composants/miseEnPage/RouteProtegee.jsx'
@@ -16,6 +15,8 @@ import ValidationCommande from './pages/client/ValidationCommande.jsx'
 import ConfirmationCommande from './pages/client/ConfirmationCommande.jsx'
 import MesCommandes from './pages/client/MesCommandes.jsx'
 import SuiviCommande from './pages/client/SuiviCommande.jsx'
+import Discussion from './pages/client/Discussion.jsx'
+import Notifications from './pages/commun/Notifications.jsx'
 import TableauDeBord from './pages/vendeur/TableauDeBord.jsx'
 import Commandes from './pages/vendeur/Commandes.jsx'
 import DetailCommande from './pages/vendeur/DetailCommande.jsx'
@@ -24,6 +25,8 @@ import FormulaireProduit from './pages/vendeur/FormulaireProduit.jsx'
 import Gestion from './pages/vendeur/Gestion.jsx'
 import Stock from './pages/vendeur/Stock.jsx'
 import PageReferentiel from './pages/vendeur/PageReferentiel.jsx'
+import Discussions from './pages/vendeur/Discussions.jsx'
+import DiscussionVendeur from './pages/vendeur/DiscussionVendeur.jsx'
 
 function Application() {
   return (
@@ -47,7 +50,8 @@ function Application() {
                 <Route path="commande/confirmation/:id" element={<ConfirmationCommande />} />
                 <Route path="mes-commandes" element={<MesCommandes />} />
                 <Route path="mes-commandes/:id" element={<SuiviCommande />} />
-                <Route path="messages" element={<PageEnConstruction titre="Messages" jour={10} />} />
+                <Route path="messages" element={<Discussion />} />
+                <Route path="notifications" element={<Notifications />} />
               </Route>
             </Route>
 
@@ -57,6 +61,9 @@ function Application() {
                 <Route index element={<TableauDeBord />} />
                 <Route path="commandes" element={<Commandes />} />
                 <Route path="commandes/:id" element={<DetailCommande />} />
+                <Route path="messages" element={<Discussions />} />
+                <Route path="messages/:id" element={<DiscussionVendeur />} />
+                <Route path="notifications" element={<Notifications />} />
                 <Route path="produits" element={<Produits />} />
                 <Route path="produits/nouveau" element={<FormulaireProduit />} />
                 <Route path="produits/:id" element={<FormulaireProduit />} />

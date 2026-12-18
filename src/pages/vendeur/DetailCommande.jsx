@@ -157,6 +157,13 @@ export default function DetailCommande() {
         </div>
       )}
 
+      <Link
+        to={`/vendeur/messages?commande=${commande.id}`}
+        className="flex min-h-12 items-center justify-center rounded-xl border border-[#0b4f6c] bg-white font-semibold text-[#0b4f6c]"
+      >
+        Discuter avec le client
+      </Link>
+
       <Section titre="Client">
         <p className="font-medium text-slate-900">{commande.nom_client || 'Client'}</p>
         {commande.telephone_client && (

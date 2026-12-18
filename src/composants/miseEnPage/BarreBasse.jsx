@@ -6,6 +6,7 @@ import {
   IconePanier,
   IconeUtilisateur,
 } from '../commun/Icones.jsx'
+import { useMessagesNonLus } from '../../crochets/useMessagesNonLus.js'
 import { usePanier } from '../../crochets/usePanier.js'
 
 const ONGLETS = [
@@ -18,6 +19,8 @@ const ONGLETS = [
 
 export default function BarreBasse() {
   const { nombreArticles } = usePanier()
+  const { total: messagesNonLus } = useMessagesNonLus()
+
   return (
     <nav
       aria-label="Navigation principale"
@@ -41,6 +44,11 @@ export default function BarreBasse() {
               {vers === '/panier' && nombreArticles > 0 && (
                 <span className="absolute right-1/4 top-1.5 flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-bold text-white">
                   {nombreArticles}
+                </span>
+              )}
+              {vers === '/messages' && messagesNonLus > 0 && (
+                <span className="absolute right-1/4 top-1.5 flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-bold text-white">
+                  {messagesNonLus > 9 ? '9+' : messagesNonLus}
                 </span>
               )}
             </NavLink>
