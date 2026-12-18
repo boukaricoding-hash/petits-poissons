@@ -5,6 +5,7 @@ import Chargement from '../../composants/commun/Chargement.jsx'
 import Modale from '../../composants/commun/Modale.jsx'
 import { useAuthentification } from '../../crochets/useAuthentification.js'
 import { afficherTelephone } from '../../utilitaires/validations.js'
+import LiensInformations from '../../composants/commun/LiensInformations.jsx'
 
 export default function Profil() {
   const { chargement, estConnecte, estVendeur, profil, utilisateur, deconnecter } =
@@ -35,6 +36,7 @@ export default function Profil() {
             Créer un compte
           </Link>
         </div>
+        <LiensInformations />
       </div>
     )
   }
@@ -77,6 +79,8 @@ export default function Profil() {
           Se déconnecter
         </Bouton>
       </div>
+
+      <LiensInformations />
 
       <Modale ouverte={modaleOuverte} onFermer={() => setModaleOuverte(false)} titre="Se déconnecter ?">
         <p className="text-slate-600">Vous devrez vous reconnecter pour commander.</p>

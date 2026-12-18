@@ -27,6 +27,11 @@ import Stock from './pages/vendeur/Stock.jsx'
 import PageReferentiel from './pages/vendeur/PageReferentiel.jsx'
 import Discussions from './pages/vendeur/Discussions.jsx'
 import DiscussionVendeur from './pages/vendeur/DiscussionVendeur.jsx'
+import APropos from './pages/client/APropos.jsx'
+import Faq from './pages/client/Faq.jsx'
+import PageLegale from './pages/client/PageLegale.jsx'
+import PageSimple from './pages/vendeur/PageSimple.jsx'
+import ParametresBoutique from './pages/vendeur/ParametresBoutique.jsx'
 
 function Application() {
   return (
@@ -45,6 +50,9 @@ function Application() {
               <Route path="produit/:id" element={<FicheProduit />} />
               <Route path="panier" element={<Panier />} />
               <Route path="compte" element={<Profil />} />
+              <Route path="apropos" element={<APropos />} />
+              <Route path="faq" element={<Faq />} />
+              <Route path="infos/:slug" element={<PageLegale />} />
               <Route element={<RouteProtegee />}>
                 <Route path="commande" element={<ValidationCommande />} />
                 <Route path="commande/confirmation/:id" element={<ConfirmationCommande />} />
@@ -69,6 +77,8 @@ function Application() {
                 <Route path="produits/:id" element={<FormulaireProduit />} />
                 <Route path="gestion" element={<Gestion />} />
                 <Route path="gestion/stock" element={<Stock />} />
+                <Route path="gestion/boutique" element={<ParametresBoutique />} />
+                <Route path="gestion/liste/:nom" element={<PageSimple />} />
                 <Route path="gestion/:nom" element={<PageReferentiel />} />
               </Route>
             </Route>

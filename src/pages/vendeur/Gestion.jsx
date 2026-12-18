@@ -1,9 +1,20 @@
 import { Link } from 'react-router-dom'
 import { REFERENTIELS } from '../../configuration/referentiels.js'
+import { TABLES_SIMPLES } from '../../configuration/tablesSimples.js'
 
 // Page d'accueil de la gestion : un lien vers chaque liste
 export default function Gestion() {
   const liens = [
+    {
+      vers: '/vendeur/gestion/boutique',
+      titre: 'Ma boutique',
+      description: 'Page « À propos », engagements, horaires et conditions affichés aux clients.',
+    },
+    ...Object.entries(TABLES_SIMPLES).map(([cle, config]) => ({
+      vers: `/vendeur/gestion/liste/${cle}`,
+      titre: config.titre,
+      description: config.description,
+    })),
     {
       vers: '/vendeur/gestion/stock',
       titre: 'Stock',
