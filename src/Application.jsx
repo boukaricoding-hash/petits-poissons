@@ -8,12 +8,15 @@ import Accueil from './pages/client/Accueil.jsx'
 import Connexion from './pages/client/Connexion.jsx'
 import Inscription from './pages/client/Inscription.jsx'
 import Profil from './pages/client/Profil.jsx'
+import FicheProduit from './pages/client/FicheProduit.jsx'
+import FournisseurPanier from './contextes/FournisseurPanier.jsx'
 import Catalogue from './pages/client/Catalogue.jsx'
 
 function Application() {
   return (
     <BrowserRouter>
       <FournisseurAuthentification>
+      <FournisseurPanier>
         <Routes>
           {/* Pages sans barre du bas */}
           <Route path="/connexion" element={<Connexion />} />
@@ -23,7 +26,7 @@ function Application() {
           <Route element={<MiseEnPageClient />}>
             <Route index element={<Accueil />} />
             <Route path="catalogue" element={<Catalogue />} />
-            <Route path="produit/:id" element={<PageEnConstruction titre="Fiche produit" jour={6} />} />  
+            <Route path="produit/:id" element={<FicheProduit />} />  
             <Route path="panier" element={<PageEnConstruction titre="Panier" jour={7} />} />
             <Route path="compte" element={<Profil />} />
             <Route element={<RouteProtegee />}>
@@ -42,6 +45,7 @@ function Application() {
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+      </FournisseurPanier>
       </FournisseurAuthentification>
     </BrowserRouter>
   )
