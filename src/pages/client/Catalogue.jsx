@@ -5,11 +5,13 @@ import Modale from '../../composants/commun/Modale.jsx'
 import CarteProduit from '../../composants/produit/CarteProduit'
 import CarteSquelette from '../../composants/produit/CarteSquelette'
 import { useCategories } from '../../crochets/useCategories'
+import { useCollections } from '../../crochets/useCollections'
 import { useProduits } from '../../crochets/useProduits'
 import {
-  ETIQUETTES,
   correspondALaRecherche,
+  optionsEtiquettes,
   prixMinimum,
+  toutesEtiquettes,
   trierProduits,
 } from '../../utilitaires/produits'
 
@@ -42,17 +44,21 @@ function Pastille({ actif, onClick, children }) {
 // donc le bouton retour du telephone retrouve les memes filtres.
 function Catalogue() {
   const [parametres, setParametres] = useSearchParams()
-  const { produits, chargement, erreur } = useProduits()
+  const { produits, chargement: chargementProduits, erreur } = useProduits()
   const { categories } = useCategories()
+  const { collections, chargement: chargementCollections } = useCollections()
   const [filtresOuverts, setFiltresOuverts] = useState(false)
 
   const q = parametres.get('q') ?? ''
   const cat = parametres.get('cat') ?? ''
   const tri = parametres.get('tri') ?? 'pertinence'
   const etiquette = parametres.get('etiquette') ?? ''
+  const collectionId = parametres.get('collection') ?? ''
   const prixMin = parametres.get('min') ?? ''
   const prixMax = parametres.get('max') ?? ''
   const [texte, setTexte] = useState(q)
+
+  const chargement = chargementProduits || (Boolean(collectionId) && chargementCollections)
 
   function modifier(cle, valeur) {
     const suivants = new URLSearchParams(parametres)
@@ -75,6 +81,9 @@ function Catalogue() {
     ? categories.filter((c) => c.categorie_parente_id === racineActive.id)
     : []
 
+  const collectionActive = collections.find((c) => c.id === collectionId)
+  const optionsFiltre = useMemo(() => optionsEtiquettes(produits), [produits])
+
   const resultats = useMemo(() => {
     const ids = new Set()
     if (cat) {
@@ -83,24 +92,27 @@ function Catalogue() {
         if (c.categorie_parente_id === cat) ids.add(c.id)
       })
     }
-    const definition = ETIQUETTES.find((e) => e.cle === etiquette)
+    const idsCollection = collectionId
+      ? new Set((collectionActive?.collections_produits ?? []).map((l) => l.produit_id))
+      : null
     const min = prixMin === '' ? null : Number(prixMin)
     const max = prixMax === '' ? null : Number(prixMax)
 
     const gardes = produits.filter((p) => {
       if (!correspondALaRecherche(p, q)) return false
       if (cat && !ids.has(p.categorie_id)) return false
-      if (definition && !definition.test(p)) return false
+      if (idsCollection && !idsCollection.has(p.id)) return false
+      if (etiquette && !toutesEtiquettes(p).some((e) => e.cle === etiquette)) return false
       const prix = prixMinimum(p)
       if (min !== null && (prix === null || prix < min)) return false
       if (max !== null && (prix === null || prix > max)) return false
       return true
     })
     return trierProduits(gardes, tri)
-  }, [produits, categories, q, cat, etiquette, prixMin, prixMax, tri])
+  }, [produits, categories, collectionActive, collectionId, q, cat, etiquette, prixMin, prixMax, tri])
 
   const nombreFiltres = [etiquette, prixMin, prixMax].filter(Boolean).length
-  const aDesCriteres = Boolean(q || cat || etiquette || prixMin || prixMax)
+  const aDesCriteres = Boolean(q || cat || etiquette || collectionId || prixMin || prixMax)
 
   return (
     <div className="px-4 pb-6 pt-4">
@@ -117,6 +129,22 @@ function Catalogue() {
         aria-label="Rechercher un poisson"
         className="mt-3 min-h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-base outline-none focus:border-marine focus:ring-2 focus:ring-marine/30"
       />
+
+      {collectionId && !chargement && (
+        <div className="mt-3 flex items-center justify-between rounded-xl bg-white px-4 py-2 text-sm shadow-sm">
+          <span className="font-semibold text-marine">
+            {collectionActive ? collectionActive.nom : 'Cette collection n’est plus disponible'}
+          </span>
+          <button
+            type="button"
+            onClick={() => modifier('collection', '')}
+            aria-label="Retirer la collection"
+            className="px-2 text-xl leading-none text-gray-400"
+          >
+            ×
+          </button>
+        </div>
+      )}
 
       {racines.length > 0 && (
         <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
@@ -216,7 +244,7 @@ function Catalogue() {
               className={CHAMP_SELECTION}
             >
               <option value="">Toutes</option>
-              {ETIQUETTES.map((e) => (
+              {optionsFiltre.map((e) => (
                 <option key={e.cle} value={e.cle}>
                   {e.libelle}
                 </option>

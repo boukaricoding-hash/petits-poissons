@@ -1,3 +1,5 @@
+import { estEnCours } from './dates'
+
 // Etiquettes automatiques, deduites des cases du produit.
 // Les classes sont ecrites en entier pour que Tailwind les detecte.
 export const ETIQUETTES = [
@@ -9,10 +11,6 @@ export const ETIQUETTES = [
   { cle: 'meilleure_vente', libelle: 'Meilleure vente', test: (p) => p.meilleure_vente, classes: 'bg-orange-600 text-white' },
 ]
 
-export function etiquettesDuProduit(produit) {
-  return ETIQUETTES.filter((e) => e.test(produit))
-}
-
 // "Sardines Fraîches" -> "sardines fraiches" (recherche sans accents ni majuscules)
 export function normaliserTexte(texte) {
   return String(texte ?? '')
@@ -20,6 +18,47 @@ export function normaliserTexte(texte) {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim()
+}
+
+// Etiquettes inventees par le vendeur (table etiquettes), si la periode est en cours
+export function etiquettesPersonnalisees(produit) {
+  return (produit.etiquettes_produit || [])
+    .filter((ep) => ep.etiquettes?.actif && estEnCours(ep.debut, ep.fin))
+    .map((ep) => ep.etiquettes)
+    .sort((a, b) => a.ordre - b.ordre)
+    .map((e) => ({ cle: `perso-${e.id}`, libelle: e.nom, couleur: e.couleur }))
+}
+
+// Toutes les etiquettes (sert aux filtres)
+export function toutesEtiquettes(produit) {
+  return [...etiquettesPersonnalisees(produit), ...ETIQUETTES.filter((e) => e.test(produit))]
+}
+
+// Etiquettes affichables : sans doublon de nom
+export function etiquettesDuProduit(produit) {
+  const vues = new Set()
+  return toutesEtiquettes(produit).filter((e) => {
+    const nom = normaliserTexte(e.libelle)
+    if (vues.has(nom)) return false
+    vues.add(nom)
+    return true
+  })
+}
+
+// Liste des etiquettes proposees dans le filtre du catalogue
+export function optionsEtiquettes(produits) {
+  const options = ETIQUETTES.map((e) => ({ cle: e.cle, libelle: e.libelle }))
+  const connus = new Set(options.map((o) => normaliserTexte(o.libelle)))
+  produits.forEach((p) => {
+    etiquettesPersonnalisees(p).forEach((e) => {
+      const nom = normaliserTexte(e.libelle)
+      if (!connus.has(nom)) {
+        connus.add(nom)
+        options.push({ cle: e.cle, libelle: e.libelle })
+      }
+    })
+  })
+  return options
 }
 
 export function correspondALaRecherche(produit, texte) {

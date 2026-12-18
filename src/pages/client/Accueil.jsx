@@ -1,15 +1,20 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import CarrouselBannieres from '../../composants/produit/CarrouselBannieres'
 import CarteSquelette from '../../composants/produit/CarteSquelette'
 import SectionProduits from '../../composants/produit/SectionProduits'
+import { useBannieres } from '../../crochets/useBannieres'
 import { useCategories } from '../../crochets/useCategories'
+import { useCollections } from '../../crochets/useCollections'
 import { useProduits } from '../../crochets/useProduits'
 import { trierProduits } from '../../utilitaires/produits'
 
-// Accueil : recherche, categories, puis rangees de produits
+// Accueil : bannieres, recherche, categories, puis rangees de produits
 function Accueil() {
   const { produits, chargement, erreur } = useProduits()
   const { categories } = useCategories()
+  const { bannieres } = useBannieres()
+  const { collections } = useCollections()
   const navigate = useNavigate()
   const [texte, setTexte] = useState('')
 
@@ -21,6 +26,14 @@ function Accueil() {
     'nouveautes'
   ).slice(0, 8)
   const promotions = ordonnes.filter((p) => p.en_promotion).slice(0, 8)
+
+  // Produits d'une collection, dans l'ordre choisi par le vendeur
+  function produitsDeLaCollection(collection) {
+    return [...collection.collections_produits]
+      .sort((a, b) => a.ordre - b.ordre)
+      .map((lien) => produits.find((p) => p.id === lien.produit_id))
+      .filter(Boolean)
+  }
 
   function rechercher(evenement) {
     evenement.preventDefault()
@@ -43,6 +56,8 @@ function Accueil() {
           />
         </form>
       </div>
+
+      <CarrouselBannieres bannieres={bannieres} />
 
       {racines.length > 0 && (
         <div className="mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
@@ -76,6 +91,14 @@ function Accueil() {
 
       {!chargement && !erreur && (
         <>
+          {collections.map((c) => (
+            <SectionProduits
+              key={c.id}
+              titre={c.nom}
+              produits={produitsDeLaCollection(c).slice(0, 8)}
+              vers={`/catalogue?collection=${c.id}`}
+            />
+          ))}
           <SectionProduits titre="À la une" produits={vedettes} vers="/catalogue?etiquette=vedette" />
           <SectionProduits titre="Nouveautés" produits={nouveautes} vers="/catalogue?tri=nouveautes" />
           <SectionProduits titre="Promotions" produits={promotions} vers="/catalogue?etiquette=promotion" />

@@ -10,7 +10,8 @@ export async function chargerProduits() {
       vedette, nouveau, nouveau_venu, en_promotion, meilleure_vente,
       prioritaire, rang_priorite, nombre_ventes, cree_le,
       variantes ( id, nom, prix_vente, ancien_prix, stock, ordre, actif ),
-      medias_produit ( url, principale, ordre )
+      medias_produit ( url, principale, ordre ),
+      etiquettes_produit ( debut, fin, etiquettes ( id, nom, couleur, ordre, actif ) )
     `)
     .order('prioritaire', { ascending: false })
     .order('rang_priorite', { ascending: true })
