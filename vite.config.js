@@ -9,10 +9,11 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      // Mise a jour automatique du service worker a chaque nouvelle version
-      registerType: 'autoUpdate',
+      // La nouvelle version attend que le client accepte (message "Nouvelle version disponible")
+      registerType: 'prompt',
       includeAssets: ['icones/icone-apple-180.png'],
       manifest: {
+        id: '/',
         name: 'Petits Poissons',
         short_name: 'Petits Poissons',
         description: 'Commandez vos petits poissons frais, discutez avec le vendeur et faites-vous livrer.',
@@ -39,6 +40,21 @@ export default defineConfig({
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}'],
+        runtimeCaching: [
+          {
+            // Photos publiques du stockage Supabase : gardees sur le telephone (jamais les videos)
+            urlPattern: ({ url }) =>
+              url.hostname.endsWith('.supabase.co') &&
+              url.pathname.startsWith('/storage/v1/object/public/') &&
+              /\.(png|jpe?g|webp|gif|avif|svg)$/i.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'photos-supabase',
+              expiration: { maxEntries: 150, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
       },
     }),
   ],
