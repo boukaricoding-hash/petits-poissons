@@ -36,6 +36,9 @@ import Statistiques from './pages/vendeur/Statistiques.jsx'
 import PhotosBoutique from './pages/vendeur/PhotosBoutique.jsx'
 import Adresses from './pages/client/Adresses.jsx'
 import Favoris from './pages/client/Favoris.jsx'
+import Installation from './pages/client/Installation.jsx'
+import InvitationMiseAJour from './composants/miseEnPage/InvitationMiseAJour.jsx'
+import IndicateurHorsLigne from './composants/miseEnPage/IndicateurHorsLigne.jsx'
 
 function Application() {
   return (
@@ -56,6 +59,7 @@ function Application() {
               <Route path="compte" element={<Profil />} />
               <Route path="apropos" element={<APropos />} />
               <Route path="faq" element={<Faq />} />
+              <Route path="installation" element={<Installation />} />
               <Route path="infos/:slug" element={<PageLegale />} />
               <Route element={<RouteProtegee />}>
                 <Route path="commande" element={<ValidationCommande />} />
@@ -93,6 +97,8 @@ function Application() {
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          <IndicateurHorsLigne />
+          <InvitationMiseAJour />
         </FournisseurPanier>
       </FournisseurAuthentification>
     </BrowserRouter>

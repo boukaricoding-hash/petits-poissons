@@ -1,57 +1,15 @@
-import { useEffect, useState } from 'react'
-
-// Detecte si l'application est deja installee (ouverte en plein ecran)
-function estInstallee() {
-  return (
-    window.matchMedia('(display-mode: standalone)').matches ||
-    window.navigator.standalone === true
-  )
-}
-
-// Detecte un iPhone ou un iPad
-function estAppareilApple() {
-  return /iphone|ipad|ipod/i.test(window.navigator.userAgent)
-}
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import useInstallation from '../../crochets/useInstallation.js'
 
 // Bandeau fixe en bas de l'ecran : reste visible tant que l'application n'est pas installee
 function BandeauInstallation() {
-  const [evenementInstallation, setEvenementInstallation] = useState(null)
-  const [installee, setInstallee] = useState(estInstallee)
+  const { peutInstaller, installee, estApple, installer } = useInstallation()
   const [ferme, setFerme] = useState(false)
-  const estApple = estAppareilApple()
-
-  useEffect(() => {
-    // Android : on garde la proposition de Chrome pour l'afficher nous-memes
-    function surInstallationDisponible(evenement) {
-      evenement.preventDefault()
-      setEvenementInstallation(evenement)
-    }
-
-    // Installation terminee : on cache le bandeau
-    function surInstallationTerminee() {
-      setEvenementInstallation(null)
-      setInstallee(true)
-    }
-
-    window.addEventListener('beforeinstallprompt', surInstallationDisponible)
-    window.addEventListener('appinstalled', surInstallationTerminee)
-
-    return () => {
-      window.removeEventListener('beforeinstallprompt', surInstallationDisponible)
-      window.removeEventListener('appinstalled', surInstallationTerminee)
-    }
-  }, [])
-
-  async function installer() {
-    if (!evenementInstallation) return
-    evenementInstallation.prompt()
-    await evenementInstallation.userChoice
-    setEvenementInstallation(null)
-  }
 
   // Rien a afficher : deja installee, bandeau ferme, ou installation impossible
   if (installee || ferme) return null
-  if (!estApple && !evenementInstallation) return null
+  if (!estApple && !peutInstaller) return null
 
   return (
     <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-marine/20 bg-white px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.1)]">
@@ -63,11 +21,16 @@ function BandeauInstallation() {
         />
         <div className="flex-1 text-sm">
           <p className="font-semibold text-marine">Installer Petits Poissons</p>
-          <p className="text-gray-600">
-            {estApple
-              ? 'Touchez Partager, puis « Sur l’écran d’accueil ».'
-              : 'Ajoutez l’application à votre écran d’accueil.'}
-          </p>
+          {estApple ? (
+            <p className="text-gray-600">
+              Touchez Partager, puis « Sur l’écran d’accueil ».{' '}
+              <Link to="/installation" className="font-semibold text-marine-clair underline">
+                Voir comment faire
+              </Link>
+            </p>
+          ) : (
+            <p className="text-gray-600">Ajoutez l’application à votre écran d’accueil.</p>
+          )}
         </div>
         {!estApple && (
           <button
