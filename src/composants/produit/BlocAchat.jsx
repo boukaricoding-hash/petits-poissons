@@ -11,8 +11,10 @@ function quantiteMaximale(variante) {
   return Math.min(variante.quantite_maximale ?? Infinity, variante.stock)
 }
 
-// Choix du format et de la quantite, prix degressifs, barre "Ajouter au panier"
-export default function BlocAchat({ produit }) {
+// Sous la photo : prix centre, puis sur une ligne la quantite (- 6 +) et le bouton
+// "Ajouter". Le contenu passe en "children" (nom, descriptions) vient ensuite,
+// puis le choix du format et les prix degressifs. Aucune barre fixe.
+export default function BlocAchat({ produit, children }) {
   const { ajouter } = usePanier()
   const variantes = variantesActives(produit)
   const etat = etatProduit(produit)
@@ -23,9 +25,12 @@ export default function BlocAchat({ produit }) {
 
   if (variantes.length === 0) {
     return (
-      <p className="mt-4 rounded-xl bg-white p-3 text-sm text-gray-600">
-        Les prix de ce produit ne sont pas encore disponibles.
-      </p>
+      <>
+        {children}
+        <p className="mt-5 rounded-2xl bg-white p-3 text-sm text-gray-600">
+          Les prix de ce produit ne sont pas encore disponibles.
+        </p>
+      </>
     )
   }
 
@@ -36,6 +41,11 @@ export default function BlocAchat({ produit }) {
   const prixUnitaire = prixUnitairePourQuantite(variante, quantite)
   const paliers = paliersTries(variante)
   const stock = texteStock(variante)
+
+  const limites = [
+    minimum > 1 ? `Minimum ${minimum}` : '',
+    variante.quantite_maximale ? `Maximum ${variante.quantite_maximale}` : '',
+  ].filter(Boolean)
 
   function choisir(v) {
     setVarianteId(v.id)
@@ -55,16 +65,73 @@ export default function BlocAchat({ produit }) {
 
   return (
     <>
+      {/* Prix au centre */}
+      <div className="mt-4 text-center">
+        <p className="text-3xl font-extrabold text-accent">
+          {formaterPrix(prixUnitaire)}
+          {variante.nom && (
+            <span className="ml-1.5 text-xs font-bold uppercase text-texte-doux">
+              {variante.nom}
+            </span>
+          )}
+        </p>
+        {variante.ancien_prix && (
+          <p className="text-sm text-gray-400 line-through">{formaterPrix(variante.ancien_prix)}</p>
+        )}
+      </div>
+
+      {/* Une seule ligne : quantite a gauche, bouton a droite */}
+      <div className="mt-3 flex items-center gap-3">
+        <div className="flex shrink-0 items-center rounded-full bg-bouton-gris px-1">
+          <button
+            type="button"
+            onClick={() => changer(-1)}
+            disabled={quantite <= minimum}
+            aria-label="Diminuer la quantité"
+            className="flex size-11 items-center justify-center text-2xl text-nuit disabled:opacity-30"
+          >
+            −
+          </button>
+          <span className="w-7 text-center text-base font-bold text-nuit" aria-live="polite">
+            {quantite}
+          </span>
+          <button
+            type="button"
+            onClick={() => changer(1)}
+            disabled={quantite >= maximum}
+            aria-label="Augmenter la quantité"
+            className="flex size-11 items-center justify-center text-2xl text-nuit disabled:opacity-30"
+          >
+            +
+          </button>
+        </div>
+        <Bouton disabled={!disponible} onClick={ajouterAuPanier} className="flex-1">
+          {disponible ? `Ajouter · ${formaterPrix(prixUnitaire * quantite)}` : 'Indisponible'}
+        </Bouton>
+      </div>
+
+      {limites.length > 0 && (
+        <p className="mt-2 text-center text-xs text-gray-500">{limites.join(' · ')}</p>
+      )}
+      {ajoute && (
+        <p role="status" className="mt-2 text-center text-sm font-medium text-emerald-700">
+          Ajouté au panier.{' '}
+          <Link to="/panier" className="font-semibold underline">
+            Voir le panier
+          </Link>
+        </p>
+      )}
+
+      {children}
+
       {!etat.commandable && (
-        <p className="mt-4 rounded-xl bg-amber-100 p-3 text-sm font-medium text-amber-800">
+        <p className="mt-5 rounded-2xl bg-amber-100 p-3 text-sm font-medium text-amber-800">
           {etat.message}
         </p>
       )}
 
-      <h2 className="mt-5 text-sm font-semibold uppercase tracking-wide text-gray-500">
-        Choisissez votre format
-      </h2>
-      <div className="mt-2 grid grid-cols-2 gap-2">
+      <h2 className="mt-5 text-sm font-bold text-nuit">Choisissez votre format</h2>
+      <div className="mt-2 flex flex-wrap gap-2">
         {variantes.map((v) => {
           const choisie = v.id === variante.id
           const epuisee = v.stock <= 0
@@ -75,20 +142,24 @@ export default function BlocAchat({ produit }) {
               disabled={epuisee}
               onClick={() => choisir(v)}
               aria-pressed={choisie}
-              className={`rounded-xl border-2 p-3 text-left ${
-                choisie ? 'border-marine bg-marine/10' : 'border-gray-200 bg-white'
+              className={`rounded-2xl border px-3.5 py-2 text-left transition-colors ${
+                choisie
+                  ? 'border-nuit bg-nuit text-white'
+                  : 'border-nuit/15 bg-white text-nuit'
               } ${epuisee ? 'opacity-50' : ''}`}
             >
-              <span className="block font-semibold text-marine">{v.nom}</span>
-              <span className="block text-sm text-gray-800">
+              <span className="block text-sm font-bold">{v.nom}</span>
+              <span className={`block text-xs ${choisie ? 'text-white/80' : 'text-gray-600'}`}>
                 {formaterPrix(v.prix_vente)}
                 {v.ancien_prix && (
-                  <span className="ml-1 text-xs text-gray-400 line-through">
-                    {formaterPrix(v.ancien_prix)}
-                  </span>
+                  <span className="ml-1 line-through opacity-70">{formaterPrix(v.ancien_prix)}</span>
                 )}
               </span>
-              {epuisee && <span className="block text-xs font-semibold text-red-600">Épuisé</span>}
+              {epuisee && (
+                <span className={`block text-xs font-semibold ${choisie ? 'text-white' : 'text-red-600'}`}>
+                  Épuisé
+                </span>
+              )}
             </button>
           )
         })}
@@ -96,44 +167,10 @@ export default function BlocAchat({ produit }) {
 
       <p className={`mt-3 text-sm font-medium ${stock.classes}`}>{stock.texte}</p>
 
-      <div className="mt-3 flex items-center justify-between rounded-xl bg-white p-3">
-        <span className="font-medium text-gray-700">Quantité</span>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => changer(-1)}
-            disabled={quantite <= minimum}
-            aria-label="Diminuer la quantité"
-            className="flex size-11 items-center justify-center rounded-full border border-gray-300 text-2xl disabled:opacity-40"
-          >
-            −
-          </button>
-          <span className="w-8 text-center text-lg font-bold" aria-live="polite">
-            {quantite}
-          </span>
-          <button
-            type="button"
-            onClick={() => changer(1)}
-            disabled={quantite >= maximum}
-            aria-label="Augmenter la quantité"
-            className="flex size-11 items-center justify-center rounded-full border border-gray-300 text-2xl disabled:opacity-40"
-          >
-            +
-          </button>
-        </div>
-      </div>
-      {(minimum > 1 || variante.quantite_maximale) && (
-        <p className="mt-1 text-xs text-gray-500">
-          {minimum > 1 ? `Minimum ${minimum}` : ''}
-          {minimum > 1 && variante.quantite_maximale ? ' · ' : ''}
-          {variante.quantite_maximale ? `Maximum ${variante.quantite_maximale}` : ''}
-        </p>
-      )}
-
       {paliers.length > 0 && (
-        <div className="mt-3 rounded-xl bg-white p-3">
-          <p className="text-sm font-semibold text-marine">Prix dégressifs</p>
-          <ul className="mt-1 space-y-1 text-sm text-gray-700">
+        <div className="mt-5 rounded-2xl bg-white p-3.5">
+          <p className="text-sm font-bold text-nuit">Prix dégressifs</p>
+          <ul className="mt-1.5 space-y-1 text-sm text-gray-700">
             {paliers.map((p) => (
               <li
                 key={p.id}
@@ -145,31 +182,6 @@ export default function BlocAchat({ produit }) {
           </ul>
         </div>
       )}
-
-      <div
-        className="fixed inset-x-0 z-30 border-t border-gray-200 bg-white px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]"
-        style={{ bottom: 'calc(4rem + env(safe-area-inset-bottom))' }}
-      >
-        <div className="mx-auto flex max-w-xl items-center gap-3">
-          <div className="flex-1">
-            <p className="text-xs text-gray-500">
-              Total{quantite > 1 ? ` (${quantite} × ${formaterPrix(prixUnitaire)})` : ''}
-            </p>
-            <p className="text-lg font-bold text-marine">{formaterPrix(prixUnitaire * quantite)}</p>
-          </div>
-          <Bouton disabled={!disponible} onClick={ajouterAuPanier}>
-            {disponible ? 'Ajouter au panier' : 'Indisponible'}
-          </Bouton>
-        </div>
-        {ajoute && (
-          <p role="status" className="mx-auto mt-2 max-w-xl text-sm font-medium text-emerald-700">
-            Ajouté au panier.{' '}
-            <Link to="/panier" className="font-semibold underline">
-              Voir le panier
-            </Link>
-          </p>
-        )}
-      </div>
     </>
   )
 }

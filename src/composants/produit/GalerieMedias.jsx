@@ -1,4 +1,12 @@
 import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import BoutonFavori from './BoutonFavori'
+
+// Inclinaison en profondeur (en degres) : 0 = carte droite, plus grand = haut plus en arriere
+const INCLINAISON = 8
+
+// Force de la perspective (en px) : plus petit = effet plus marque
+const PERSPECTIVE = 700
 
 function trierMedias(medias) {
   return [...(medias || [])].sort(
@@ -6,20 +14,61 @@ function trierMedias(medias) {
   )
 }
 
-// Photos et videos a balayer au doigt, avec miniatures cliquables.
+// Fleche retour, posee sur l'image en haut a gauche
+function BoutonRetour() {
+  return (
+    <Link
+      to="/catalogue"
+      aria-label="Retour au catalogue"
+      className="absolute left-3 top-3 z-10 flex size-11 items-center justify-center rounded-full bg-white text-nuit shadow"
+    >
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m15 5-7 7 7 7" />
+      </svg>
+    </Link>
+  )
+}
+
+// Photos et videos a balayer au doigt, avec des points de navigation sous l'image.
 // Les videos ne demarrent jamais seules (economie de donnees) : lecture au toucher.
-export default function GalerieMedias({ medias, nom }) {
+// Le coeur des favoris s'affiche sur l'image quand produitId est donne.
+// La carte est couchee en arriere (3D) : tout son contenu suit, les points restent droits.
+export default function GalerieMedias({ medias, nom, produitId }) {
   const liste = trierMedias(medias)
   const piste = useRef(null)
   const [index, setIndex] = useState(0)
+  const inclinaison = {
+    transform: `perspective(${PERSPECTIVE}px) rotateX(${INCLINAISON}deg)`,
+    transformOrigin: 'center bottom',
+  }
+
+  const coeur = produitId ? (
+    <div className="absolute right-3 top-3 z-10">
+      <BoutonFavori produitId={produitId} />
+    </div>
+  ) : null
 
   if (liste.length === 0) {
     return (
-      <div
-        className="flex aspect-square items-center justify-center bg-gray-100 text-7xl"
-        aria-hidden="true"
-      >
-        🐟
+      <div className="px-4 pt-4">
+        <div
+          style={inclinaison}
+          className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-[#e6f1fa] to-[#f7fbfe] text-7xl"
+        >
+          <span aria-hidden="true">🐟</span>
+          <BoutonRetour />
+          {coeur}
+        </div>
       </div>
     )
   }
@@ -35,58 +84,58 @@ export default function GalerieMedias({ medias, nom }) {
   }
 
   return (
-    <div>
-      <div
-        ref={piste}
-        onScroll={surDefilement}
-        className="flex snap-x snap-mandatory overflow-x-auto bg-gray-100 [scrollbar-width:none]"
-      >
-        {liste.map((m, i) => (
-          <div key={m.id} className="aspect-square w-full shrink-0 snap-center">
-            {m.type === 'video' ? (
-              <video
-                src={m.url}
-                poster={m.miniature_url || undefined}
-                controls
-                playsInline
-                preload="none"
-                className="h-full w-full bg-black object-contain"
-              />
-            ) : (
-              <img
-                src={m.url}
-                alt={m.texte_alternatif || nom}
-                loading={i === 0 ? 'eager' : 'lazy'}
-                className="h-full w-full object-cover"
-              />
-            )}
-          </div>
-        ))}
+    <div className="px-4 pt-4">
+      <div style={inclinaison} className="relative overflow-hidden rounded-3xl">
+        <div
+          ref={piste}
+          onScroll={surDefilement}
+          className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"
+        >
+          {liste.map((m, i) => (
+            <div
+              key={m.id}
+              className="flex aspect-[4/3] w-full shrink-0 snap-center items-center justify-center bg-gradient-to-br from-[#e6f1fa] to-[#f7fbfe] p-3"
+            >
+              {m.type === 'video' ? (
+                <video
+                  src={m.url}
+                  poster={m.miniature_url || undefined}
+                  controls
+                  playsInline
+                  preload="none"
+                  className="h-full w-full rounded-2xl bg-black object-contain"
+                />
+              ) : (
+                <img
+                  src={m.url}
+                  alt={m.texte_alternatif || nom}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  className="h-full w-full object-contain mix-blend-multiply"
+                />
+              )}
+            </div>
+          ))}
+        </div>
+        <BoutonRetour />
+        {coeur}
       </div>
 
       {liste.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none]">
+        <div className="mt-3 flex justify-center gap-1.5">
           {liste.map((m, i) => (
             <button
               key={m.id}
               type="button"
               onClick={() => aller(i)}
               aria-label={`Voir le média ${i + 1}`}
-              className={`relative size-16 shrink-0 overflow-hidden rounded-lg border-2 bg-gray-800 ${
-                i === index ? 'border-marine' : 'border-transparent'
-              }`}
+              aria-current={i === index}
+              className="flex size-5 items-center justify-center"
             >
-              {(m.type === 'image' || m.miniature_url) && (
-                <img
-                  src={m.miniature_url || m.url}
-                  alt=""
-                  loading="lazy"
-                  className="h-full w-full object-cover"
-                />
-              )}
-              {m.type === 'video' && (
-                <span className="absolute inset-0 flex items-center justify-center text-white">▶</span>
-              )}
+              <span
+                className={`h-2 rounded-full transition-all ${
+                  i === index ? 'w-5 bg-nuit' : 'w-2 bg-nuit/20'
+                }`}
+              />
             </button>
           ))}
         </div>
