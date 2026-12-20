@@ -7,9 +7,10 @@ export default function MiseEnPageClient() {
   const emplacement = useLocation()
   const surFicheProduit = emplacement.pathname.startsWith('/produit/')
   return (
-    <div className="min-h-dvh bg-[#f6f1e7] text-slate-800">
+    <div className="min-h-dvh bg-fond-page text-texte">
       <BarreHaute />
-      <main style={{ paddingBottom: 'calc(4rem + env(safe-area-inset-bottom))' }}>
+      {/* Marge du bas : la barre flottante fait 64 px + 12 px de decalage */}
+      <main style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom))' }}>
         <Outlet />
       </main>
       <BarreBasse />
