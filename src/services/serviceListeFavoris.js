@@ -1,4 +1,5 @@
 import { clientSupabase } from './clientSupabase'
+import { EVENEMENT_FAVORIS } from './serviceFavoris'
 
 // Les produits favoris du client connecte (les regles d'acces limitent aux siens)
 export async function listerMesFavoris() {
@@ -34,4 +35,5 @@ export async function retirerFavori(produitId) {
     console.error('Retrait du favori impossible :', error.message)
     throw new Error('Impossible de retirer ce favori. Réessayez.')
   }
+  window.dispatchEvent(new Event(EVENEMENT_FAVORIS))
 }

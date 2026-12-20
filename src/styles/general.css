@@ -7,14 +7,20 @@
    ========================================================== */
 @theme {
   /* Couleurs de la marque */
-  --color-fond: #f7fcfe;
-  --color-fond-page: #e9f3f7;
+  --color-fond: #f3f7fd;
+  --color-fond-page: #f3f7fd;
   --color-texte: #12344a;
   --color-texte-doux: #4f6f80;
   --color-accent: #0b6e86;
   --color-accent-fort: #0e7c99;
   --color-bordure-icone: #2a8fae;
   --color-favori: #e5546b;
+
+  /* Nouvelle identité : bleu nuit et orange (logo) */
+  --color-nuit: #0f2557;
+  --color-corail: #ff5a36;
+  --color-gris-bleu: #6f7f9c;
+  --color-bouton-gris: #e8edf6;
 
   /* Étiquettes */
   --color-vedette-fond: #fff3d6;
@@ -53,40 +59,35 @@
    BASE
    ========================================================== */
 
-/* Hauteur pleine page, avec dvh pour la barre d'adresse mobile */
-html,
-body,
-#root {
-  min-height: 100%;
-}
+@layer base {
+  /* Hauteur pleine page, avec dvh pour la barre d'adresse mobile */
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
 
-body {
-  margin: 0;
-  min-height: 100dvh;
-  background-color: var(--color-fond-page);
-  color: var(--color-texte);
-  font-family: var(--font-sans);
-  -webkit-tap-highlight-color: transparent;
-  overscroll-behavior-y: none;
-}
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--color-fond-page);
+    color: var(--color-texte);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+  button {
+    cursor: pointer;
+  }
 
-button {
-  font-family: inherit;
-  cursor: pointer;
-}
-
-/* Police d'au moins 16 px dans les champs : évite le zoom automatique sur iPhone */
-input,
-select,
-textarea {
-  font-size: 16px;
-  font-family: inherit;
-  color: var(--color-texte);
+  /* Police d'au moins 16 px dans les champs : évite le zoom automatique sur iPhone */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+    font-family: inherit;
+  }
 }
 
 /* ==========================================================

@@ -9,7 +9,8 @@ export async function chargerProduits() {
       id, nom, description_courte, mots_cles, statut, categorie_id,
       vedette, nouveau, nouveau_venu, en_promotion, meilleure_vente,
       prioritaire, rang_priorite, nombre_ventes, cree_le,
-      variantes ( id, nom, prix_vente, ancien_prix, stock, ordre, actif ),
+      disponible_a_partir_de, disponible_jusqua,
+      variantes ( id, nom, prix_vente, ancien_prix, stock, quantite_minimale, quantite_maximale, ordre, actif ),
       medias_produit ( url, principale, ordre ),
       etiquettes_produit ( debut, fin, etiquettes ( id, nom, couleur, ordre, actif ) )
     `)

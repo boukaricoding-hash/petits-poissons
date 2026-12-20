@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import CarrouselBannieres from '../../composants/produit/CarrouselBannieres'
 import CarteSquelette from '../../composants/produit/CarteSquelette'
+import SectionCategories from '../../composants/produit/SectionCategories'
 import SectionProduits from '../../composants/produit/SectionProduits'
 import { useBannieres } from '../../crochets/useBannieres'
 import { useCategories } from '../../crochets/useCategories'
@@ -44,34 +45,45 @@ function Accueil() {
   return (
     <div className="pb-6 pt-4">
       <div className="px-4">
-        <p className="text-xl font-bold text-marine">Des petits poissons bien frais, livrés chez vous.</p>
-        <form onSubmit={rechercher} className="mt-3">
+        {/* Recherche : pas de cadre, juste un trait fin dessous et la loupe au bout */}
+        <form
+          onSubmit={rechercher}
+          className="flex items-center gap-2 border-b border-nuit/20 pb-1.5 transition-colors focus-within:border-nuit"
+        >
           <input
             type="search"
             value={texte}
             onChange={(e) => setTexte(e.target.value)}
             placeholder="Rechercher un poisson…"
             aria-label="Rechercher un poisson"
-            className="min-h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-base outline-none focus:border-marine focus:ring-2 focus:ring-marine/30"
+            className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-nuit outline-none placeholder:text-[#566685] [&::-webkit-search-cancel-button]:hidden"
           />
+          <button
+            type="submit"
+            aria-label="Lancer la recherche"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-nuit text-white transition-transform active:scale-95"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m20 20-4.2-4.2" />
+            </svg>
+          </button>
         </form>
       </div>
 
       <CarrouselBannieres bannieres={bannieres} />
 
-      {racines.length > 0 && (
-        <div className="mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-          {racines.map((c) => (
-            <Link
-              key={c.id}
-              to={`/catalogue?cat=${c.id}`}
-              className="shrink-0 rounded-full bg-white px-4 py-2 text-sm font-medium text-marine shadow-sm"
-            >
-              {c.nom}
-            </Link>
-          ))}
-        </div>
-      )}
+      <SectionCategories categories={racines} />
 
       {erreur && (
         <p className="mx-4 mt-4 rounded-xl bg-red-100 p-3 text-center text-red-700">{erreur}</p>
@@ -102,7 +114,6 @@ function Accueil() {
           <SectionProduits titre="À la une" produits={vedettes} vers="/catalogue?etiquette=vedette" />
           <SectionProduits titre="Nouveautés" produits={nouveautes} vers="/catalogue?tri=nouveautes" />
           <SectionProduits titre="Promotions" produits={promotions} vers="/catalogue?etiquette=promotion" />
-          <SectionProduits titre="Tous nos poissons" produits={ordonnes.slice(0, 8)} vers="/catalogue" />
         </>
       )}
     </div>
